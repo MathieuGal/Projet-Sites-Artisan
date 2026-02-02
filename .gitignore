@@ -1,0 +1,19 @@
+# Fichiers de configuration sensibles
+config/database.php
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs de code
+.vscode/
+.idea/
+*.sublime-*
+
+# Logs
+*.log
+
+# Fichiers temporaires
+*.tmp
+*.temp
