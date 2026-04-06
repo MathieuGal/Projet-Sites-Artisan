@@ -54,9 +54,20 @@ function estClient() {
     return isset($_SESSION['type_compte']) && $_SESSION['type_compte'] === 'client';
 }
 
+function estAdmin() {
+    return isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true;
+}
+
 function verifierConnexion($page = 'connexion.php') {
     if (!estConnecte()) {
         header("Location: " . $page);
+        exit();
+    }
+}
+
+function verifierAdmin() {
+    if (!estConnecte() || !estAdmin()) {
+        header("Location: ../connexion.php");
         exit();
     }
 }

@@ -339,7 +339,7 @@ try {
                 <p><strong>Dernière connexion :</strong> <?= date('d/m/Y à H:i', strtotime($utilisateur['derniere_connexion'])) ?></p>
             <?php endif; ?>
             <p style="margin-top: 1rem;">
-                <a href="#">Modifier mes informations</a> |
+                <a href="profil-modifier.php">Modifier mes informations</a> |
                 <a href="deconnexion.php" style="color: var(--couleur-erreur);">Se déconnecter</a>
             </p>
         </div>

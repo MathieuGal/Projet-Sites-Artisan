@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // ================================================
                 // Requête préparée pour éviter les injections SQL
                 $stmt = $pdo->prepare("
-                    SELECT id, email, mot_de_passe, nom, prenom, type_compte, compte_actif
+                    SELECT id, email, mot_de_passe, nom, prenom, type_compte, compte_actif, is_admin
                     FROM utilisateurs
                     WHERE email = :email
                 ");
@@ -79,13 +79,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['nom'] = $utilisateur['nom'];
                     $_SESSION['prenom'] = $utilisateur['prenom'];
                     $_SESSION['type_compte'] = $utilisateur['type_compte'];
+                    $_SESSION['is_admin'] = (bool) $utilisateur['is_admin'];
 
                     // Mise à jour de la date de dernière connexion
                     $stmt = $pdo->prepare("UPDATE utilisateurs SET derniere_connexion = NOW() WHERE id = :id");
                     $stmt->execute(['id' => $utilisateur['id']]);
 
-                    // Redirection vers le dashboard
-                    header("Location: dashboard.php");
+                    // Redirection : admin vers l'espace admin, sinon dashboard
+                    if ($utilisateur['is_admin']) {
+                        header("Location: admin/index.php");
+                    } else {
+                        header("Location: dashboard.php");
+                    }
                     exit();
                 }
 

@@ -13,10 +13,12 @@ $recherche = isset($_GET['recherche']) ? trim($_GET['recherche']) : '';
 $specialite = isset($_GET['specialite']) ? trim($_GET['specialite']) : '';
 $ville = isset($_GET['ville']) ? trim($_GET['ville']) : '';
 
-// Construction de la requête avec filtres
-$sql = "SELECT id, nom, prenom, nom_entreprise, specialite, description, ville, code_postal
-        FROM utilisateurs
-        WHERE type_compte = 'artisan' AND compte_actif = 1";
+// Construction de la requête avec filtres (+ note moyenne)
+$sql = "SELECT u.id, u.nom, u.prenom, u.nom_entreprise, u.specialite, u.description, u.ville, u.code_postal,
+               ROUND(AVG(a.note), 1) as note_moyenne, COUNT(a.id) as nb_avis
+        FROM utilisateurs u
+        LEFT JOIN avis a ON a.id_artisan = u.id
+        WHERE u.type_compte = 'artisan' AND u.compte_actif = 1";
 $params = [];
 
 if (!empty($recherche)) {
@@ -34,7 +36,7 @@ if (!empty($ville)) {
     $params['ville'] = '%' . $ville . '%';
 }
 
-$sql .= " ORDER BY nom_entreprise ASC";
+$sql .= " GROUP BY u.id ORDER BY note_moyenne DESC, u.nom_entreprise ASC";
 
 try {
     $stmt = $pdo->prepare($sql);
@@ -136,6 +138,17 @@ try {
                         <?php if (!empty($artisan['description'])): ?>
                             <p style="color: var(--couleur-texte-clair); margin: 1rem 0;">
                                 <?= securiser(substr($artisan['description'], 0, 150)) ?><?= strlen($artisan['description']) > 150 ? '...' : '' ?>
+                            </p>
+                        <?php endif; ?>
+
+                        <?php if ($artisan['nb_avis'] > 0): ?>
+                            <p style="margin: 0.5rem 0;">
+                                <?php for ($i = 1; $i <= 5; $i++): ?>
+                                    <span style="color: <?= $i <= round($artisan['note_moyenne']) ? '#FFC107' : '#DDD' ?>;">&#9733;</span>
+                                <?php endfor; ?>
+                                <small style="color: var(--couleur-texte-clair);">
+                                    <?= $artisan['note_moyenne'] ?>/5 (<?= $artisan['nb_avis'] ?> avis)
+                                </small>
                             </p>
                         <?php endif; ?>
 
